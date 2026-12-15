@@ -1,0 +1,41 @@
+import AppKit
+import Testing
+@testable import CrosshairCursor
+
+/// Serialized, because all tests share one defaults domain.
+@Suite(.serialized)
+struct StyleStoreTests {
+    /// Runs `body` with an empty defaults domain that is separate from the app.
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let suite = "CrosshairCursorTests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try body(defaults)
+    }
+
+    @Test func firstLaunchUsesTheStandardStyle() throws {
+        try withDefaults { #expect(StyleStore(defaults: $0).style == .standard) }
+    }
+
+    @Test func colorAndAlphaSurviveARelaunch() throws {
+        try withDefaults { defaults in
+            let style = CrosshairStyle(red: 0, green: 0.5, blue: 1, alpha: 0.25)
+            StyleStore(defaults: defaults).style = style
+            #expect(StyleStore(defaults: defaults).style == style)
+        }
+    }
+
+    @Test func corruptSavedDataFallsBackToTheStandardStyle() throws {
+        try withDefaults { defaults in
+            defaults.set(Data("invalid".utf8), forKey: "crosshairStyle")
+            #expect(StyleStore(defaults: defaults).style == .standard)
+        }
+    }
+
+    @Test func colorChangeKeepsTheAlpha() {
+        let style = CrosshairStyle(red: 1, green: 0, blue: 0, alpha: 0.3)
+            .withColor(NSColor(srgbRed: 0, green: 1, blue: 0, alpha: 1))
+        #expect(style == CrosshairStyle(red: 0, green: 1, blue: 0, alpha: 0.3))
+    }
+}
