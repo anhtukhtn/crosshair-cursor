@@ -19,6 +19,11 @@ final class OverlayController: NSObject {
         rebuild()
     }
 
+    /// Shows a pulse at a point in AppKit screen coordinates.
+    func pulse(_ shape: PulseShape, at point: CGPoint) {
+        overlays.forEach { $0.pulse(shape, at: point) }
+    }
+
     @objc private func rebuild() {
         overlays.forEach { $0.stop() }
         overlays = NSScreen.screens.map { ScreenOverlay(screen: $0, store: store) }

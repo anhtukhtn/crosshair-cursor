@@ -2,18 +2,14 @@ import AppKit
 
 /// Redraws the lines of one screen in step with the refresh rate of that screen.
 final class ScreenOverlay: NSObject {
-    private struct Frame: Equatable {
-        let geometry: CrosshairGeometry?
-        let style: CrosshairStyle
-    }
-
     private let screenFrame: CGRect
     private let scale: CGFloat
     private let store: StyleStore
     private let view: CrosshairView
     private let window: OverlayWindow
     private var displayLink: CADisplayLink?
-    private var lastFrame: Frame?
+    private var geometry: CrosshairGeometry?
+    private var style: CrosshairStyle?
 
     init(screen: NSScreen, store: StyleStore) {
         screenFrame = screen.frame
@@ -36,17 +32,35 @@ final class ScreenOverlay: NSObject {
         window.close()
     }
 
-    @objc private func tick() {
-        let frame = Frame(
-            geometry: CrosshairGeometry(cursor: NSEvent.mouseLocation, screenFrame: screenFrame, scale: scale),
-            style: store.style
+    /// Shows a pulse when `point` is on this screen.
+    func pulse(_ shape: PulseShape, at point: CGPoint) {
+        guard NSMouseInRect(point, screenFrame, false) else { return }
+        view.pulse(
+            shape,
+            at: CGPoint(x: point.x - screenFrame.minX, y: point.y - screenFrame.minY),
+            color: store.style.color
         )
-        guard frame != lastFrame else { return }
-        lastFrame = frame
+    }
 
-        view.render(geometry: frame.geometry, color: frame.style.color)
+    @objc private func tick() {
+        updateGeometry()
+        updateStyle()
+    }
+
+    private func updateGeometry() {
+        let current = CrosshairGeometry(cursor: NSEvent.mouseLocation, screenFrame: screenFrame, scale: scale)
+        guard current != geometry else { return }
+        geometry = current
+        view.move(to: current)
+    }
+
+    private func updateStyle() {
+        let current = store.style
+        guard current != style else { return }
+        style = current
+        view.setColor(current.color)
         // Window alpha applies to both lines as one image.
         // Alpha on each line would make the intersection darker.
-        window.alphaValue = frame.style.alpha
+        window.alphaValue = current.alpha
     }
 }

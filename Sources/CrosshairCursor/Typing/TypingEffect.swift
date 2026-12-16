@@ -1,0 +1,126 @@
+import AppKit
+import Observation
+
+/// Connects the typing monitor, the caret lookup, and the overlay. Saves the on/off setting.
+@Observable
+final class TypingEffect {
+    private static let enabledKey = "typingEffectEnabled"
+    private static let sizeKey = "typingEffectSize"
+    private static let horizontalOffsetKey = "typingEffectHorizontalOffset"
+    private static let verticalOffsetKey = "typingEffectVerticalOffset"
+
+    /// Permitted crosshair sizes in points.
+    static let sizes = 10.0...400.0
+    private static let standardSize = 120.0
+
+    /// Permitted distances in points between the crosshair and the typed character.
+    static let offsets = -100.0...100.0
+
+    /// Time that the other app gets to insert the character before the caret lookup.
+    private static let insertionDelay = Duration.milliseconds(40)
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let permission: AccessibilityPermission
+    @ObservationIgnored private let show: (PulseShape, CGPoint) -> Void
+    @ObservationIgnored private let locator = CaretLocator()
+    @ObservationIgnored private let monitor: TypingMonitoring
+    @ObservationIgnored private var permissionCheck: Timer?
+    @ObservationIgnored private var isLocating = false
+
+    private(set) var isPermitted: Bool
+
+    var isEnabled: Bool {
+        didSet {
+            defaults.set(isEnabled, forKey: Self.enabledKey)
+            if isEnabled, !permission.isGranted { permission.request() }
+            refresh()
+        }
+    }
+
+    /// Length of the crosshair lines in points at the start of the effect.
+    var size: Double {
+        didSet { defaults.set(size, forKey: Self.sizeKey) }
+    }
+
+    /// Distance from the character center in points. A positive value moves the crosshair to the right.
+    var horizontalOffset: Double {
+        didSet { defaults.set(horizontalOffset, forKey: Self.horizontalOffsetKey) }
+    }
+
+    /// Distance from the character center in points. A positive value moves the crosshair up.
+    var verticalOffset: Double {
+        didSet { defaults.set(verticalOffset, forKey: Self.verticalOffsetKey) }
+    }
+
+    var requiresPermission: Bool { isEnabled && !isPermitted }
+
+    /// - Parameter show: Receives the character center in AppKit screen coordinates.
+    init(
+        defaults: UserDefaults = .standard,
+        permission: AccessibilityPermission = SystemAccessibilityPermission(),
+        monitor: TypingMonitoring = TypingMonitor(),
+        show: @escaping (PulseShape, CGPoint) -> Void
+    ) {
+        self.defaults = defaults
+        self.permission = permission
+        self.monitor = monitor
+        self.show = show
+        isEnabled = defaults.bool(forKey: Self.enabledKey)
+        size = (defaults.object(forKey: Self.sizeKey) as? Double ?? Self.standardSize).clamped(to: Self.sizes)
+        // A missing value reads as 0, which is the character center.
+        horizontalOffset = defaults.double(forKey: Self.horizontalOffsetKey).clamped(to: Self.offsets)
+        verticalOffset = defaults.double(forKey: Self.verticalOffsetKey).clamped(to: Self.offsets)
+        isPermitted = permission.isGranted
+    }
+
+    /// Applies the setting and the current permission.
+    func refresh() {
+        isPermitted = permission.isGranted
+        // macOS delivers keys only to a monitor that starts after the permission is granted.
+        if isEnabled, isPermitted {
+            monitor.start { [weak self] in self?.locateCharacter() }
+        } else {
+            monitor.stop()
+        }
+        updatePermissionCheck()
+    }
+
+    /// Checks the permission every second while it is missing, because macOS sends no notification for it.
+    private func updatePermissionCheck() {
+        guard requiresPermission else {
+            permissionCheck?.invalidate()
+            permissionCheck = nil
+            return
+        }
+        guard permissionCheck == nil else { return }
+        permissionCheck = .scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+    }
+
+    /// Runs one lookup at a time. A slow app then causes skipped effects instead of a queue of late effects.
+    private func locateCharacter() {
+        Task {
+            try? await Task.sleep(for: Self.insertionDelay)
+            guard !isLocating else { return }
+            isLocating = true
+            defer { isLocating = false }
+            let frontmostApp = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            guard let frame = await locator.lastCharacterFrame(frontmostApp: frontmostApp),
+                  let primaryScreen = NSScreen.screens.first
+            else { return }
+            let character = Self.center(of: frame, primaryScreenHeight: primaryScreen.frame.height)
+            show(.crosshair(size: size), position(for: character))
+        }
+    }
+
+    /// Moves the character center by the offsets.
+    func position(for character: CGPoint) -> CGPoint {
+        CGPoint(x: character.x + horizontalOffset, y: character.y + verticalOffset)
+    }
+
+    /// Converts a frame with a top-left origin to a center point with a bottom-left origin.
+    static func center(of frame: CGRect, primaryScreenHeight: CGFloat) -> CGPoint {
+        CGPoint(x: frame.midX, y: primaryScreenHeight - frame.midY)
+    }
+}

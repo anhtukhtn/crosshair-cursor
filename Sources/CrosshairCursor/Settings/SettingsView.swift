@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Form that edits the line style and the login item.
+/// Form that edits the line style, the effects, and the login item.
 struct SettingsView: View {
     @Bindable var store: StyleStore
+    let clickEffect: ClickEffect
+    let typingEffect: TypingEffect
     let loginItem: LoginItem
 
     private var color: Binding<Color> {
@@ -16,16 +18,15 @@ struct SettingsView: View {
         Form {
             Section {
                 ColorPicker("Line Color", selection: color, supportsOpacity: false)
-                LabeledContent("Line Alpha") {
-                    HStack {
-                        Slider(value: $store.style.alpha, in: 0...1)
-                            .accessibilityLabel("Line Alpha")
-                        Text(store.style.alpha, format: .percent.precision(.fractionLength(0)))
-                            .monospacedDigit()
-                            .frame(width: 44, alignment: .trailing)
-                    }
-                }
+                SliderRow(
+                    title: "Line Alpha",
+                    value: $store.style.alpha,
+                    range: 0...1,
+                    unit: .percent
+                )
             }
+            ClickEffectSection(clickEffect: clickEffect)
+            TypingEffectSection(typingEffect: typingEffect)
             LoginItemSection(loginItem: loginItem)
         }
         .formStyle(.grouped)

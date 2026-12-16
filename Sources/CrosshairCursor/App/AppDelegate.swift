@@ -5,11 +5,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = StyleStore()
     private let loginItem = LoginItem()
     private lazy var overlays = OverlayController(store: store)
-    private lazy var settings = SettingsWindowController(store: store, loginItem: loginItem)
+    private lazy var clickEffect = ClickEffect(show: { [unowned self] in overlays.pulse($0, at: $1) })
+    private lazy var typingEffect = TypingEffect(show: { [unowned self] in overlays.pulse($0, at: $1) })
+    private lazy var settings = SettingsWindowController(
+        store: store,
+        clickEffect: clickEffect,
+        typingEffect: typingEffect,
+        loginItem: loginItem
+    )
     private lazy var statusItem = StatusItemController(openSettings: { [unowned self] in settings.show() })
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         overlays.start()
+        clickEffect.refresh()
+        typingEffect.refresh()
         statusItem.install()
     }
 

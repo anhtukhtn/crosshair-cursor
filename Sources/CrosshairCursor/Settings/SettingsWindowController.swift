@@ -5,8 +5,13 @@ import SwiftUI
 final class SettingsWindowController {
     private let window: NSWindow
 
-    init(store: StyleStore, loginItem: LoginItem) {
-        let view = SettingsView(store: store, loginItem: loginItem)
+    init(store: StyleStore, clickEffect: ClickEffect, typingEffect: TypingEffect, loginItem: LoginItem) {
+        let view = SettingsView(
+            store: store,
+            clickEffect: clickEffect,
+            typingEffect: typingEffect,
+            loginItem: loginItem
+        )
         window = NSWindow(contentViewController: NSHostingController(rootView: view))
         window.title = "Crosshair Cursor Settings"
         window.styleMask = [.titled, .closable]
