@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 
 /// Focus state that `TypingEffect` needs. Tests replace the system monitor through this protocol.
 protocol TextInputMonitoring {
@@ -34,7 +34,8 @@ final class TextInputMonitor: TextInputMonitoring {
     }
 
     private func check() async {
-        let isFocused = if let app = Self.otherFrontmostApp {
+        // This app is excluded, so the lines show **Line Alpha** while the user adjusts it in the settings.
+        let isFocused = if let app = FrontmostApp.other {
             await detector.isTextInputFocused(frontmostApp: app)
         } else {
             false
@@ -42,12 +43,5 @@ final class TextInputMonitor: TextInputMonitoring {
         // The monitor can stop while the other app prepares its reply.
         guard !Task.isCancelled else { return }
         isTextInputFocused = isFocused
-    }
-
-    /// Excludes this app, so the lines show **Line Alpha** while the user adjusts it in the settings.
-    private static var otherFrontmostApp: pid_t? {
-        NSWorkspace.shared.frontmostApplication
-            .map(\.processIdentifier)
-            .flatMap { $0 == ProcessInfo.processInfo.processIdentifier ? nil : $0 }
     }
 }

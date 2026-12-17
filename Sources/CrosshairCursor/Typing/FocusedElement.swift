@@ -25,7 +25,14 @@ nonisolated enum FocusedElement {
         return result
     }
 
-    private static func element(_ element: AXUIElement, _ name: String) -> AXUIElement? {
+    /// Only web pages, including Electron apps, offer attributes of the document object model (DOM).
+    static func isWeb(_ element: AXUIElement) -> Bool {
+        var names: CFArray?
+        guard AXUIElementCopyAttributeNames(element, &names) == .success else { return false }
+        return (names as? [String])?.contains("AXDOMIdentifier") ?? false
+    }
+
+    static func element(_ element: AXUIElement, _ name: String) -> AXUIElement? {
         guard let result = attribute(element, name), CFGetTypeID(result) == AXUIElementGetTypeID() else { return nil }
         return (result as! AXUIElement)
     }

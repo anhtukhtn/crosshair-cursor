@@ -11,6 +11,7 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 - Each click shows a circle at the cursor. The circle shrinks and fades out. It uses the line color and the line alpha. This effect is on by default.
 - The lines and the click effect need no system permission.
 - The optional typing effect shows a small crosshair on each typed character. The crosshair shrinks and fades out.
+- The typing effect also covers the blinking insertion point with a steady line in the line color.
 - The app can launch at login. This setting is off by default.
 
 ## Usage
@@ -26,7 +27,10 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 | Change the size of the typing crosshair | Menu bar icon → **Settings…** → **Crosshair Size**, 10 to 400 points |
 | Move the typing crosshair away from the character | Menu bar icon → **Settings…** → **Horizontal Offset** and **Vertical Offset**, −100 to 100 points |
 | Change the line alpha during text input | Menu bar icon → **Settings…** → **Typing Line Alpha**, 0 to 100 percent |
-| Enter an exact value | Menu bar icon → **Settings…** → type a number in the field next to the slider. A number outside the range becomes the nearest limit |
+| Turn the caret line on or off | Menu bar icon → **Settings…** → **Caret Line** |
+| Move the caret line | Menu bar icon → **Settings…** → **Caret Line Position**, −10 to 10 points. A negative value moves the line to the left |
+| Change the width of the caret line | Menu bar icon → **Settings…** → **Caret Line Width**, 1 to 20 points |
+| Enter an exact value | Menu bar icon → **Settings…** → type a number in the field next to the slider. A number outside the range becomes the nearest limit. A decimal point and a decimal comma both work |
 | Launch the app at login | Menu bar icon → **Settings…** → **Launch at Login** |
 | Open the settings when the notch hides the icon | Open the app again |
 | Stop | Menu bar icon → **Quit Crosshair Cursor** |
@@ -55,6 +59,20 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 - The VS Code editor reports only the line of the caret, so the effect does not appear there.
 - The permission stays valid after a rebuild only when the Mac has an Apple Development certificate.
 
+## Caret line
+
+- The caret line is a part of the typing effect. It is on by default and works only while **Typing Effect** is on.
+- The line uses the line color. It has no alpha, so the blinking insertion point below it stays hidden.
+- The app checks the caret position about 30 times per second while a caret is visible, and 4 times per second otherwise.
+- At position 0, the line starts at the left edge of the real insertion point. The standard width is 3 points.
+- A new position or width is visible after you return to a text field, because the line is hidden while the settings are in front.
+- Chrome reports the caret position in whole points. An edge of the insertion point, 0.5 points wide, can stay visible at some positions. A **Caret Line Position** of −0.5 or −1 covers it.
+- The line can follow the caret with a short delay while you type or scroll.
+- The line is hidden while text is selected, and while the Crosshair Cursor windows are in front.
+- The line does not appear in apps that do not report the caret position to macOS.
+- The line does not appear in empty web fields, because Chrome reports no caret position there. It appears after the first character.
+- The line position is calculated for left-to-right text only.
+
 ## Structure
 
 | Folder | Purpose |
@@ -64,7 +82,7 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 | `Sources/CrosshairCursor/Overlay` | Calculates and draws the lines and the effects, one overlay per screen |
 | `Sources/CrosshairCursor/Login` | Reads and changes the login item state in macOS |
 | `Sources/CrosshairCursor/Click` | Detects mouse clicks and stores the click effect setting |
-| `Sources/CrosshairCursor/Typing` | Detects typed characters, their position on the screen, and focused text inputs |
+| `Sources/CrosshairCursor/Typing` | Detects typed characters, the caret position, and focused text inputs |
 | `Sources/CrosshairCursor/Settings` | Shows the settings window |
 | `Sources/CrosshairCursor/MenuBar` | Shows the menu bar icon and its menu |
 | `Sources/CrosshairCursor/Support` | Contains small shared helpers |

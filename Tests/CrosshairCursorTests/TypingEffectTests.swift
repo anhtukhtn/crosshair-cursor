@@ -27,9 +27,17 @@ struct TypingEffectTests {
         func stop() { isRunning = false }
     }
 
+    /// Replaces the caret tracking, so the tests never read other apps.
+    private final class FakeCaret: CaretMonitoring {
+        var isRunning = false
+        func start(onChange: @escaping (CGRect?) -> Void) { isRunning = true }
+        func stop() { isRunning = false }
+    }
+
     private let permission = FakePermission()
     private let monitor = FakeMonitor()
     private let textInput = FakeTextInput()
+    private let caret = FakeCaret()
 
     private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
         let suite = "CrosshairCursorTests.typing"
@@ -41,7 +49,8 @@ struct TypingEffectTests {
 
     private func makeEffect(_ defaults: UserDefaults) -> TypingEffect {
         TypingEffect(
-            defaults: defaults, permission: permission, monitor: monitor, textInput: textInput, show: { _, _ in }
+            defaults: defaults, permission: permission, monitor: monitor, textInput: textInput, caret: caret,
+            moveCaretLine: { _ in }, show: { _, _ in }
         )
     }
 
@@ -103,8 +112,8 @@ struct TypingEffectTests {
         try withDefaults { defaults in
             var time = 100.0
             let effect = TypingEffect(
-                defaults: defaults, permission: permission, monitor: monitor, textInput: textInput,
-                now: { time }, show: { _, _ in }
+                defaults: defaults, permission: permission, monitor: monitor, textInput: textInput, caret: caret,
+                now: { time }, moveCaretLine: { _ in }, show: { _, _ in }
             )
             effect.lineAlpha = 0.3
             #expect(effect.currentLineAlphaLimit == 1)
@@ -156,6 +165,47 @@ struct TypingEffectTests {
             effect.isEnabled = false
             #expect(!monitor.isRunning)
             #expect(!textInput.isRunning)
+        }
+    }
+
+    @Test func caretLinePositionAndWidthSurviveARelaunchAndAreLimited() throws {
+        try withDefaults { defaults in
+            #expect(makeEffect(defaults).caretLinePosition == 0)
+            #expect(makeEffect(defaults).caretLineWidth == 3)
+
+            let effect = makeEffect(defaults)
+            effect.caretLinePosition = -1.5
+            effect.caretLineWidth = 4.5
+            #expect(makeEffect(defaults).caretLinePosition == -1.5)
+            #expect(makeEffect(defaults).caretLineWidth == 4.5)
+
+            defaults.set(500.0, forKey: "typingEffectCaretLinePosition")
+            defaults.set(0.0, forKey: "typingEffectCaretLineWidth")
+            #expect(makeEffect(defaults).caretLinePosition == 10)
+            #expect(makeEffect(defaults).caretLineWidth == 1)
+        }
+    }
+
+    @Test func tracksTheCaretOnlyWhileTheCaretLineIsOnAndPermitted() throws {
+        try withDefaults { defaults in
+            let effect = makeEffect(defaults)
+            #expect(effect.showsCaretLine)
+            effect.isEnabled = true
+            #expect(!caret.isRunning)
+
+            permission.isGranted = true
+            effect.refresh()
+            #expect(caret.isRunning)
+
+            effect.showsCaretLine = false
+            #expect(!caret.isRunning)
+            #expect(monitor.isRunning)
+            #expect(!makeEffect(defaults).showsCaretLine)
+
+            effect.showsCaretLine = true
+            #expect(caret.isRunning)
+            effect.isEnabled = false
+            #expect(!caret.isRunning)
         }
     }
 

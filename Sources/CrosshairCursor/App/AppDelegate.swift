@@ -9,7 +9,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         lineAlphaLimit: { [unowned self] in typingEffect.currentLineAlphaLimit }
     )
     private lazy var clickEffect = ClickEffect(show: { [unowned self] in overlays.pulse($0, at: $1) })
-    private lazy var typingEffect: TypingEffect = TypingEffect(show: { [unowned self] in overlays.pulse($0, at: $1) })
+    private lazy var caretLine = CaretLine(store: store)
+    private lazy var typingEffect: TypingEffect = TypingEffect(
+        moveCaretLine: { [unowned self] in
+            caretLine.move(to: $0, position: typingEffect.caretLinePosition, width: typingEffect.caretLineWidth)
+        },
+        show: { [unowned self] in overlays.pulse($0, at: $1) }
+    )
     private lazy var settings = SettingsWindowController(
         store: store,
         clickEffect: clickEffect,

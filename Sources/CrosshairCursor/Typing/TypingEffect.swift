@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 
-/// Connects the typing monitor, the text input monitor, the caret lookup, and the overlay. Saves the on/off setting.
+/// Connects the typing monitor, the text input monitor, the caret tracking, and the overlay. Saves the settings.
 @Observable
 final class TypingEffect {
     private static let enabledKey = "typingEffectEnabled"
@@ -9,6 +9,9 @@ final class TypingEffect {
     private static let horizontalOffsetKey = "typingEffectHorizontalOffset"
     private static let verticalOffsetKey = "typingEffectVerticalOffset"
     private static let lineAlphaKey = "typingEffectLineAlpha"
+    private static let caretLineKey = "typingEffectCaretLine"
+    private static let caretLinePositionKey = "typingEffectCaretLinePosition"
+    private static let caretLineWidthKey = "typingEffectCaretLineWidth"
 
     /// Permitted crosshair sizes in points.
     static let sizes = 10.0...400.0
@@ -20,6 +23,13 @@ final class TypingEffect {
     /// Permitted alpha values of the cursor lines during text input.
     static let lineAlphas = 0.0...1.0
     private static let standardLineAlpha = 0.2
+
+    /// Permitted distances in points between the left edges of the insertion point and the caret line.
+    static let caretLinePositions = -10.0...10.0
+
+    /// Permitted widths of the caret line in points.
+    static let caretLineWidths = 1.0...20.0
+    private static let standardCaretLineWidth = 3.0
 
     /// Seconds after the last character during which the user still counts as typing.
     private static let typingPause: TimeInterval = 1
@@ -34,6 +44,8 @@ final class TypingEffect {
     @ObservationIgnored private let locator = CaretLocator()
     @ObservationIgnored private let monitor: TypingMonitoring
     @ObservationIgnored private let textInput: TextInputMonitoring
+    @ObservationIgnored private let caret: CaretMonitoring
+    @ObservationIgnored private let moveCaretLine: (CGRect?) -> Void
     @ObservationIgnored private var permissionCheck: Timer?
     @ObservationIgnored private var isLocating = false
     @ObservationIgnored private var lastCharacterTime = -TimeInterval.infinity
@@ -68,6 +80,24 @@ final class TypingEffect {
         didSet { defaults.set(lineAlpha, forKey: Self.lineAlphaKey) }
     }
 
+    /// Covers the insertion point of other apps with a line in the configured color.
+    var showsCaretLine: Bool {
+        didSet {
+            defaults.set(showsCaretLine, forKey: Self.caretLineKey)
+            refresh()
+        }
+    }
+
+    /// Distance from the insertion point in points. A positive value moves the caret line to the right.
+    var caretLinePosition: Double {
+        didSet { defaults.set(caretLinePosition, forKey: Self.caretLinePositionKey) }
+    }
+
+    /// Width of the caret line in points.
+    var caretLineWidth: Double {
+        didSet { defaults.set(caretLineWidth, forKey: Self.caretLineWidthKey) }
+    }
+
     /// Highest alpha that the cursor lines can have now. The value is 1 when no text input is active.
     var currentLineAlphaLimit: Double {
         textInput.isTextInputFocused || isTyping ? lineAlpha : 1
@@ -82,19 +112,24 @@ final class TypingEffect {
 
     /// - Parameters:
     ///   - now: Returns the current time in seconds. Only differences between two times are used.
+    ///   - moveCaretLine: Receives the caret frame with a top-left origin, or `nil` when no caret is visible.
     ///   - show: Receives the character center in AppKit screen coordinates.
     init(
         defaults: UserDefaults = .standard,
         permission: AccessibilityPermission = SystemAccessibilityPermission(),
         monitor: TypingMonitoring = TypingMonitor(),
         textInput: TextInputMonitoring = TextInputMonitor(),
+        caret: CaretMonitoring = CaretMonitor(),
         now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+        moveCaretLine: @escaping (CGRect?) -> Void,
         show: @escaping (PulseShape, CGPoint) -> Void
     ) {
         self.defaults = defaults
         self.permission = permission
         self.monitor = monitor
         self.textInput = textInput
+        self.caret = caret
+        self.moveCaretLine = moveCaretLine
         self.now = now
         self.show = show
         isEnabled = defaults.bool(forKey: Self.enabledKey)
@@ -104,6 +139,11 @@ final class TypingEffect {
         verticalOffset = defaults.double(forKey: Self.verticalOffsetKey).clamped(to: Self.offsets)
         lineAlpha = (defaults.object(forKey: Self.lineAlphaKey) as? Double ?? Self.standardLineAlpha)
             .clamped(to: Self.lineAlphas)
+        showsCaretLine = defaults.object(forKey: Self.caretLineKey) as? Bool ?? true
+        // A missing value reads as 0, which is the left edge of the insertion point.
+        caretLinePosition = defaults.double(forKey: Self.caretLinePositionKey).clamped(to: Self.caretLinePositions)
+        caretLineWidth = (defaults.object(forKey: Self.caretLineWidthKey) as? Double ?? Self.standardCaretLineWidth)
+            .clamped(to: Self.caretLineWidths)
         isPermitted = permission.isGranted
     }
 
@@ -120,6 +160,11 @@ final class TypingEffect {
         } else {
             monitor.stop()
             textInput.stop()
+        }
+        if isEnabled, isPermitted, showsCaretLine {
+            caret.start(onChange: moveCaretLine)
+        } else {
+            caret.stop()
         }
         updatePermissionCheck()
     }

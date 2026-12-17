@@ -32,6 +32,22 @@ struct TypingEffectSection: View {
                     range: TypingEffect.lineAlphas,
                     unit: .percent
                 )
+                Toggle("Caret Line", isOn: $typingEffect.showsCaretLine)
+                Group {
+                    SliderRow(
+                        title: "Caret Line Position",
+                        value: $typingEffect.caretLinePosition,
+                        range: TypingEffect.caretLinePositions,
+                        unit: .precisePoints
+                    )
+                    SliderRow(
+                        title: "Caret Line Width",
+                        value: $typingEffect.caretLineWidth,
+                        range: TypingEffect.caretLineWidths,
+                        unit: .precisePoints
+                    )
+                }
+                .disabled(!typingEffect.showsCaretLine)
             }
             .disabled(!typingEffect.isEnabled)
             if typingEffect.requiresPermission {

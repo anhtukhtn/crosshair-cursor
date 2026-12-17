@@ -19,7 +19,7 @@ final class ScreenOverlay: NSObject {
         self.store = store
         self.lineAlphaLimit = lineAlphaLimit
         view = CrosshairView(frame: CGRect(origin: .zero, size: screen.frame.size))
-        window = OverlayWindow(screen: screen, contentView: view)
+        window = OverlayWindow(frame: screen.frame, contentView: view)
         super.init()
 
         window.orderFrontRegardless()

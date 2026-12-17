@@ -19,7 +19,7 @@ struct SliderRow: View {
             HStack {
                 Slider(value: $value, in: range)
                     .accessibilityLabel(title)
-                TextField(title, value: number, format: .number.precision(.fractionLength(0)).grouping(.never))
+                TextField(title, value: number, format: DecimalFormat(decimals: unit.decimals))
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .multilineTextAlignment(.trailing)

@@ -1,9 +1,9 @@
 import AppKit
 
-/// Transparent, click-through window that covers one screen on every Space.
+/// Transparent, click-through window that appears above other apps on every Space.
 final class OverlayWindow: NSWindow {
-    init(screen: NSScreen, contentView: NSView) {
-        super.init(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    init(frame: CGRect, contentView: NSView) {
+        super.init(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         isOpaque = false
         backgroundColor = .clear
@@ -13,7 +13,7 @@ final class OverlayWindow: NSWindow {
         level = .screenSaver
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         self.contentView = contentView
-        setFrame(screen.frame, display: false)
+        setFrame(frame, display: false)
     }
 
     override var canBecomeKey: Bool { false }
