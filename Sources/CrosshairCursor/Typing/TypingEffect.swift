@@ -1,13 +1,14 @@
 import AppKit
 import Observation
 
-/// Connects the typing monitor, the caret lookup, and the overlay. Saves the on/off setting.
+/// Connects the typing monitor, the text input monitor, the caret lookup, and the overlay. Saves the on/off setting.
 @Observable
 final class TypingEffect {
     private static let enabledKey = "typingEffectEnabled"
     private static let sizeKey = "typingEffectSize"
     private static let horizontalOffsetKey = "typingEffectHorizontalOffset"
     private static let verticalOffsetKey = "typingEffectVerticalOffset"
+    private static let lineAlphaKey = "typingEffectLineAlpha"
 
     /// Permitted crosshair sizes in points.
     static let sizes = 10.0...400.0
@@ -16,16 +17,26 @@ final class TypingEffect {
     /// Permitted distances in points between the crosshair and the typed character.
     static let offsets = -100.0...100.0
 
+    /// Permitted alpha values of the cursor lines during text input.
+    static let lineAlphas = 0.0...1.0
+    private static let standardLineAlpha = 0.2
+
+    /// Seconds after the last character during which the user still counts as typing.
+    private static let typingPause: TimeInterval = 1
+
     /// Time that the other app gets to insert the character before the caret lookup.
     private static let insertionDelay = Duration.milliseconds(40)
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let permission: AccessibilityPermission
+    @ObservationIgnored private let now: () -> TimeInterval
     @ObservationIgnored private let show: (PulseShape, CGPoint) -> Void
     @ObservationIgnored private let locator = CaretLocator()
     @ObservationIgnored private let monitor: TypingMonitoring
+    @ObservationIgnored private let textInput: TextInputMonitoring
     @ObservationIgnored private var permissionCheck: Timer?
     @ObservationIgnored private var isLocating = false
+    @ObservationIgnored private var lastCharacterTime = -TimeInterval.infinity
 
     private(set) var isPermitted: Bool
 
@@ -52,24 +63,47 @@ final class TypingEffect {
         didSet { defaults.set(verticalOffset, forKey: Self.verticalOffsetKey) }
     }
 
+    /// Highest alpha of the cursor lines during text input.
+    var lineAlpha: Double {
+        didSet { defaults.set(lineAlpha, forKey: Self.lineAlphaKey) }
+    }
+
+    /// Highest alpha that the cursor lines can have now. The value is 1 when no text input is active.
+    var currentLineAlphaLimit: Double {
+        textInput.isTextInputFocused || isTyping ? lineAlpha : 1
+    }
+
+    /// Covers apps that do not report their focused text input to macOS.
+    private var isTyping: Bool {
+        now() - lastCharacterTime < Self.typingPause
+    }
+
     var requiresPermission: Bool { isEnabled && !isPermitted }
 
-    /// - Parameter show: Receives the character center in AppKit screen coordinates.
+    /// - Parameters:
+    ///   - now: Returns the current time in seconds. Only differences between two times are used.
+    ///   - show: Receives the character center in AppKit screen coordinates.
     init(
         defaults: UserDefaults = .standard,
         permission: AccessibilityPermission = SystemAccessibilityPermission(),
         monitor: TypingMonitoring = TypingMonitor(),
+        textInput: TextInputMonitoring = TextInputMonitor(),
+        now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         show: @escaping (PulseShape, CGPoint) -> Void
     ) {
         self.defaults = defaults
         self.permission = permission
         self.monitor = monitor
+        self.textInput = textInput
+        self.now = now
         self.show = show
         isEnabled = defaults.bool(forKey: Self.enabledKey)
         size = (defaults.object(forKey: Self.sizeKey) as? Double ?? Self.standardSize).clamped(to: Self.sizes)
         // A missing value reads as 0, which is the character center.
         horizontalOffset = defaults.double(forKey: Self.horizontalOffsetKey).clamped(to: Self.offsets)
         verticalOffset = defaults.double(forKey: Self.verticalOffsetKey).clamped(to: Self.offsets)
+        lineAlpha = (defaults.object(forKey: Self.lineAlphaKey) as? Double ?? Self.standardLineAlpha)
+            .clamped(to: Self.lineAlphas)
         isPermitted = permission.isGranted
     }
 
@@ -78,9 +112,14 @@ final class TypingEffect {
         isPermitted = permission.isGranted
         // macOS delivers keys only to a monitor that starts after the permission is granted.
         if isEnabled, isPermitted {
-            monitor.start { [weak self] in self?.locateCharacter() }
+            monitor.start { [weak self] in
+                self?.recordCharacter()
+                self?.locateCharacter()
+            }
+            textInput.start()
         } else {
             monitor.stop()
+            textInput.stop()
         }
         updatePermissionCheck()
     }
@@ -96,6 +135,11 @@ final class TypingEffect {
         permissionCheck = .scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
+    }
+
+    /// Starts the typing state again for one more pause.
+    func recordCharacter() {
+        lastCharacterTime = now()
     }
 
     /// Runs one lookup at a time. A slow app then causes skipped effects instead of a queue of late effects.

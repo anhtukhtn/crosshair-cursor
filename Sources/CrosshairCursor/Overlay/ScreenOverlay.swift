@@ -5,16 +5,19 @@ final class ScreenOverlay: NSObject {
     private let screenFrame: CGRect
     private let scale: CGFloat
     private let store: StyleStore
+    private let lineAlphaLimit: () -> Double
     private let view: CrosshairView
     private let window: OverlayWindow
     private var displayLink: CADisplayLink?
     private var geometry: CrosshairGeometry?
     private var style: CrosshairStyle?
+    private var lineOpacity = 1.0
 
-    init(screen: NSScreen, store: StyleStore) {
+    init(screen: NSScreen, store: StyleStore, lineAlphaLimit: @escaping () -> Double) {
         screenFrame = screen.frame
         scale = screen.backingScaleFactor
         self.store = store
+        self.lineAlphaLimit = lineAlphaLimit
         view = CrosshairView(frame: CGRect(origin: .zero, size: screen.frame.size))
         window = OverlayWindow(screen: screen, contentView: view)
         super.init()
@@ -45,6 +48,7 @@ final class ScreenOverlay: NSObject {
     @objc private func tick() {
         updateGeometry()
         updateStyle()
+        updateLineOpacity()
     }
 
     private func updateGeometry() {
@@ -62,5 +66,12 @@ final class ScreenOverlay: NSObject {
         // Window alpha applies to both lines as one image.
         // Alpha on each line would make the intersection darker.
         window.alphaValue = current.alpha
+    }
+
+    private func updateLineOpacity() {
+        let current = store.style.opacity(limitedTo: lineAlphaLimit())
+        guard current != lineOpacity else { return }
+        lineOpacity = current
+        view.setLineOpacity(current)
     }
 }

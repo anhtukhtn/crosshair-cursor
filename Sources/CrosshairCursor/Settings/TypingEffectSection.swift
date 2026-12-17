@@ -26,6 +26,12 @@ struct TypingEffectSection: View {
                     range: TypingEffect.offsets,
                     unit: .points
                 )
+                SliderRow(
+                    title: "Typing Line Alpha",
+                    value: $typingEffect.lineAlpha,
+                    range: TypingEffect.lineAlphas,
+                    unit: .percent
+                )
             }
             .disabled(!typingEffect.isEnabled)
             if typingEffect.requiresPermission {

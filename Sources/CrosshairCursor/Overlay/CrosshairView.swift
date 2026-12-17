@@ -2,13 +2,18 @@ import AppKit
 
 /// Draws the two lines as solid layers, and the pulses above them.
 final class CrosshairView: NSView {
+    /// Contains both lines, so one opacity applies to them as one image.
+    private let lines = CALayer()
     private let horizontalLine = CALayer()
     private let verticalLine = CALayer()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        [horizontalLine, verticalLine].forEach { layer?.addSublayer($0) }
+        // Without group opacity, the intersection of the lines is darker.
+        lines.allowsGroupOpacity = true
+        lines.sublayers = [horizontalLine, verticalLine]
+        layer?.addSublayer(lines)
     }
 
     @available(*, unavailable)
@@ -27,6 +32,12 @@ final class CrosshairView: NSView {
             horizontalLine.backgroundColor = color.cgColor
             verticalLine.backgroundColor = color.cgColor
         }
+    }
+
+    /// Changes the lines only. The pulses keep their opacity.
+    /// Core Animation fades to the new value with its standard duration.
+    func setLineOpacity(_ opacity: Double) {
+        lines.opacity = Float(opacity)
     }
 
     func pulse(_ shape: PulseShape, at center: CGPoint, color: NSColor) {

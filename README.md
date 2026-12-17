@@ -25,6 +25,7 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 | Turn on the typing effect | Menu bar icon → **Settings…** → **Typing Effect**, then allow **Accessibility** in System Settings |
 | Change the size of the typing crosshair | Menu bar icon → **Settings…** → **Crosshair Size**, 10 to 400 points |
 | Move the typing crosshair away from the character | Menu bar icon → **Settings…** → **Horizontal Offset** and **Vertical Offset**, −100 to 100 points |
+| Change the line alpha during text input | Menu bar icon → **Settings…** → **Typing Line Alpha**, 0 to 100 percent |
 | Enter an exact value | Menu bar icon → **Settings…** → type a number in the field next to the slider. A number outside the range becomes the nearest limit |
 | Launch the app at login | Menu bar icon → **Settings…** → **Launch at Login** |
 | Open the settings when the notch hides the icon | Open the app again |
@@ -40,6 +41,12 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 
 - The effect uses the line color and the line alpha. It is off by default.
 - A positive horizontal offset moves the crosshair to the right. A positive vertical offset moves it up.
+- The cursor lines change to **Typing Line Alpha** while a text input of another app has the focus.
+- Some apps do not report their focused text input to macOS. There, the lines change while you type and return 1 second after the last character.
+- The app checks the focus 4 times per second.
+- The lines keep **Line Alpha** while the Crosshair Cursor settings are in front, so you can see your adjustments.
+- The cursor lines never become stronger during text input. A typing alpha above the line alpha has no effect.
+- Return, Delete, the arrow keys, and shortcuts do not count as typing.
 - The app needs the Accessibility permission to detect keys and to find the text caret in other apps.
 - The app does not store or send the typed characters.
 - The effect does not appear in password fields or in the Crosshair Cursor windows.
@@ -57,7 +64,7 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 | `Sources/CrosshairCursor/Overlay` | Calculates and draws the lines and the effects, one overlay per screen |
 | `Sources/CrosshairCursor/Login` | Reads and changes the login item state in macOS |
 | `Sources/CrosshairCursor/Click` | Detects mouse clicks and stores the click effect setting |
-| `Sources/CrosshairCursor/Typing` | Detects typed characters and finds their position on the screen |
+| `Sources/CrosshairCursor/Typing` | Detects typed characters, their position on the screen, and focused text inputs |
 | `Sources/CrosshairCursor/Settings` | Shows the settings window |
 | `Sources/CrosshairCursor/MenuBar` | Shows the menu bar icon and its menu |
 | `Sources/CrosshairCursor/Support` | Contains small shared helpers |

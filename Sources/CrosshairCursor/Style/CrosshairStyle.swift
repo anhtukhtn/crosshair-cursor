@@ -14,6 +14,12 @@ struct CrosshairStyle: Codable, Equatable {
         NSColor(srgbRed: red, green: green, blue: blue, alpha: 1)
     }
 
+    /// Returns the factor that reduces `alpha` to `limit`.
+    /// Returns 1 when `alpha` is not above `limit`.
+    func opacity(limitedTo limit: Double) -> Double {
+        alpha > limit ? limit / alpha : 1
+    }
+
     /// Returns a copy with a new color and the same alpha.
     /// Returns an unchanged copy when the color has no sRGB form.
     func withColor(_ color: NSColor) -> CrosshairStyle {

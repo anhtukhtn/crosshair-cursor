@@ -3,10 +3,13 @@ import AppKit
 /// Keeps exactly one overlay per connected screen.
 final class OverlayController: NSObject {
     private let store: StyleStore
+    private let lineAlphaLimit: () -> Double
     private var overlays: [ScreenOverlay] = []
 
-    init(store: StyleStore) {
+    /// - Parameter lineAlphaLimit: Returns the highest alpha that the lines can have now. Every frame calls it.
+    init(store: StyleStore, lineAlphaLimit: @escaping () -> Double) {
         self.store = store
+        self.lineAlphaLimit = lineAlphaLimit
     }
 
     func start() {
@@ -26,6 +29,6 @@ final class OverlayController: NSObject {
 
     @objc private func rebuild() {
         overlays.forEach { $0.stop() }
-        overlays = NSScreen.screens.map { ScreenOverlay(screen: $0, store: store) }
+        overlays = NSScreen.screens.map { ScreenOverlay(screen: $0, store: store, lineAlphaLimit: lineAlphaLimit) }
     }
 }

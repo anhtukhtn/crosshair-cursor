@@ -38,4 +38,10 @@ struct StyleStoreTests {
             .withColor(NSColor(srgbRed: 0, green: 1, blue: 0, alpha: 1))
         #expect(style == CrosshairStyle(red: 0, green: 1, blue: 0, alpha: 0.3))
     }
+
+    @Test(arguments: [(0.8, 0.2, 0.25), (0.2, 0.5, 1), (0, 0, 1), (0.5, 0, 0)] as [(Double, Double, Double)])
+    func opacityReducesTheAlphaToTheLimit(alpha: Double, limit: Double, expected: Double) {
+        let style = CrosshairStyle(red: 1, green: 0, blue: 0, alpha: alpha)
+        #expect(style.opacity(limitedTo: limit) == expected)
+    }
 }

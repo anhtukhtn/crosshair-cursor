@@ -19,8 +19,17 @@ struct TypingEffectTests {
         func stop() { isRunning = false }
     }
 
+    /// Replaces the focus checks, so the tests never read other apps.
+    private final class FakeTextInput: TextInputMonitoring {
+        var isRunning = false
+        var isTextInputFocused = false
+        func start() { isRunning = true }
+        func stop() { isRunning = false }
+    }
+
     private let permission = FakePermission()
     private let monitor = FakeMonitor()
+    private let textInput = FakeTextInput()
 
     private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
         let suite = "CrosshairCursorTests.typing"
@@ -31,7 +40,9 @@ struct TypingEffectTests {
     }
 
     private func makeEffect(_ defaults: UserDefaults) -> TypingEffect {
-        TypingEffect(defaults: defaults, permission: permission, monitor: monitor, show: { _, _ in })
+        TypingEffect(
+            defaults: defaults, permission: permission, monitor: monitor, textInput: textInput, show: { _, _ in }
+        )
     }
 
     @Test func isOffAtFirstLaunchAndRequestsNothing() throws {
@@ -88,19 +99,63 @@ struct TypingEffectTests {
         }
     }
 
+    @Test func lineAlphaIsLimitedOnlyWhileTyping() throws {
+        try withDefaults { defaults in
+            var time = 100.0
+            let effect = TypingEffect(
+                defaults: defaults, permission: permission, monitor: monitor, textInput: textInput,
+                now: { time }, show: { _, _ in }
+            )
+            effect.lineAlpha = 0.3
+            #expect(effect.currentLineAlphaLimit == 1)
+
+            effect.recordCharacter()
+            #expect(effect.currentLineAlphaLimit == 0.3)
+            time += 0.9
+            effect.recordCharacter()
+            time += 0.9
+            #expect(effect.currentLineAlphaLimit == 0.3)
+            time += 0.1
+            #expect(effect.currentLineAlphaLimit == 1)
+        }
+    }
+
+    @Test func lineAlphaIsLimitedWhileATextInputIsFocused() throws {
+        try withDefaults { defaults in
+            let effect = makeEffect(defaults)
+            effect.lineAlpha = 0.3
+            textInput.isTextInputFocused = true
+            #expect(effect.currentLineAlphaLimit == 0.3)
+            textInput.isTextInputFocused = false
+            #expect(effect.currentLineAlphaLimit == 1)
+        }
+    }
+
+    @Test func lineAlphaSurvivesARelaunchAndIsLimited() throws {
+        try withDefaults { defaults in
+            makeEffect(defaults).lineAlpha = 0
+            #expect(makeEffect(defaults).lineAlpha == 0)
+            defaults.set(5.0, forKey: "typingEffectLineAlpha")
+            #expect(makeEffect(defaults).lineAlpha == 1)
+        }
+    }
+
     @Test func monitorsKeysOnlyWhileEnabledAndPermitted() throws {
         try withDefaults { defaults in
             let effect = makeEffect(defaults)
             effect.isEnabled = true
             #expect(!monitor.isRunning)
+            #expect(!textInput.isRunning)
 
             permission.isGranted = true
             effect.refresh()
             #expect(!effect.requiresPermission)
             #expect(monitor.isRunning)
+            #expect(textInput.isRunning)
 
             effect.isEnabled = false
             #expect(!monitor.isRunning)
+            #expect(!textInput.isRunning)
         }
     }
 
