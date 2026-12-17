@@ -23,5 +23,7 @@ final class SettingsWindowController {
     func show() {
         NSApplication.shared.activate()
         window.makeKeyAndOrderFront(nil)
+        // macOS can refuse the activation. The window then opens behind the active app without this call.
+        window.orderFrontRegardless()
     }
 }
