@@ -10,7 +10,7 @@ struct LoginItemSection: View {
     }
 
     var body: some View {
-        Section {
+        Section("Startup") {
             Toggle("Launch at Login", isOn: isRegistered)
             if loginItem.requiresApproval {
                 LabeledContent("Approval is required in System Settings.") {

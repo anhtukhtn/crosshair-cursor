@@ -12,6 +12,7 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 - The lines and the click effect need no system permission.
 - The optional typing effect shows a small crosshair on each typed character. The crosshair shrinks and fades out.
 - The typing effect also covers the blinking insertion point with a steady line in the line color.
+- The event display shows keys, clicks, pointer moves, scrolls, and trackpad gestures at the bottom-right corner of the screen. This display is on by default.
 - The app can launch at login. This setting is off by default.
 
 ## Usage
@@ -31,7 +32,11 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 | Move the caret line | Menu bar icon → **Settings…** → **Caret Line Position**, −10 to 10 points. A negative value moves the line to the left |
 | Change the width of the caret line | Menu bar icon → **Settings…** → **Caret Line Width**, 1 to 20 points |
 | Change the height of the caret line | Menu bar icon → **Settings…** → **Caret Line Height**, 10 to 200 percent of the height of the insertion point |
+| Find a setting | Menu bar icon → **Settings…**. The settings are grouped in titled sections: Cursor Lines, Click Effect, Typing Effect, Caret Line, Event Display, Event Appearance, Startup. The window scrolls |
 | Enter an exact value | Menu bar icon → **Settings…** → type a number in the field next to the slider. A number outside the range becomes the nearest limit. A decimal point and a decimal comma both work |
+| Turn the event display on or off | Menu bar icon → **Settings…** → **Event Display** |
+| Change the event text | Menu bar icon → **Settings…** → **Text Size**, 10 to 40 points, and **Text Weight**, Light to Bold |
+| Change the event colors and the border | Menu bar icon → **Settings…** → **Text Color**, **Border Width**, 0 to 6 points, and **Border Color** |
 | Launch the app at login | Menu bar icon → **Settings…** → **Launch at Login** |
 | Open the settings when the notch hides the icon | Open the app again |
 | Stop | Menu bar icon → **Quit Crosshair Cursor** |
@@ -76,6 +81,25 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 - The line does not appear in empty web fields, because Chrome reports no caret position there. It appears after the first character.
 - The line position is calculated for left-to-right text only.
 
+## Event display
+
+- The display appears on the screen with the pointer, above the Dock, 20 points from the edges.
+- The standard text is 16 points with the weight Regular. The padding and the corners grow with the text size.
+- The standard text color is white. The standard border width is 0, which hides the border. **Border Color** is available when the border width is above 0.
+- A new text size, weight, color, or border is visible with the next event in another app.
+- Each entry stays 2 seconds after its last event. At most 5 entries are visible. The newest entry is at the bottom.
+- Typed characters join into one entry. The entry keeps the newest 24 characters.
+- Shortcuts and keys without a character show the modifier symbols and the key, for example **⇧⌘K**, **↩**, **⎋**, **F5**.
+- A repeated shortcut or click shows a count, for example **⌘Z ×3**.
+- Clicks show the button and double clicks, for example **⌘ Left Click**, **Left Double Click**.
+- Pointer moves, scrolls, drags, zooms, and rotations show one entry while they continue, for example **Mouse Move**.
+- Clicks, pointer moves, scrolls, and gestures need no permission. Keys need the Accessibility permission.
+- The display does not show events in the Crosshair Cursor windows.
+- The display does not show keys in password fields, because macOS does not deliver them.
+- The display does not show modifier keys alone, mouse button releases, or the scroll after the fingers leave the trackpad.
+- System gestures, such as the 3-finger swipe for Mission Control, do not reach the app.
+- The app does not store or send the events.
+
 ## Structure
 
 | Folder | Purpose |
@@ -85,6 +109,7 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 | `Sources/CrosshairCursor/Overlay` | Calculates and draws the lines and the effects, one overlay per screen |
 | `Sources/CrosshairCursor/Login` | Reads and changes the login item state in macOS |
 | `Sources/CrosshairCursor/Click` | Detects mouse clicks and stores the click effect setting |
+| `Sources/CrosshairCursor/EventDisplay` | Converts input events to text and stores the recent events |
 | `Sources/CrosshairCursor/Typing` | Detects typed characters, the caret position, and focused text inputs |
 | `Sources/CrosshairCursor/Settings` | Shows the settings window |
 | `Sources/CrosshairCursor/MenuBar` | Shows the menu bar icon and its menu |

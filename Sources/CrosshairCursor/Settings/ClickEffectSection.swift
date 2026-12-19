@@ -5,7 +5,7 @@ struct ClickEffectSection: View {
     @Bindable var clickEffect: ClickEffect
 
     var body: some View {
-        Section {
+        Section("Click Effect") {
             Toggle("Click Effect", isOn: $clickEffect.isEnabled)
             SliderRow(
                 title: "Circle Size",

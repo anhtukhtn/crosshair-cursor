@@ -5,7 +5,7 @@ struct TypingEffectSection: View {
     @Bindable var typingEffect: TypingEffect
 
     var body: some View {
-        Section {
+        Section("Typing Effect") {
             Toggle("Typing Effect", isOn: $typingEffect.isEnabled)
             Group {
                 SliderRow(
@@ -32,28 +32,6 @@ struct TypingEffectSection: View {
                     range: TypingEffect.lineAlphas,
                     unit: .percent
                 )
-                Toggle("Caret Line", isOn: $typingEffect.showsCaretLine)
-                Group {
-                    SliderRow(
-                        title: "Caret Line Position",
-                        value: $typingEffect.caretLinePosition,
-                        range: TypingEffect.caretLinePositions,
-                        unit: .precisePoints
-                    )
-                    SliderRow(
-                        title: "Caret Line Width",
-                        value: $typingEffect.caretLineWidth,
-                        range: TypingEffect.caretLineWidths,
-                        unit: .precisePoints
-                    )
-                    SliderRow(
-                        title: "Caret Line Height",
-                        value: $typingEffect.caretLineHeight,
-                        range: TypingEffect.caretLineHeights,
-                        unit: .percent
-                    )
-                }
-                .disabled(!typingEffect.showsCaretLine)
             }
             .disabled(!typingEffect.isEnabled)
             if typingEffect.requiresPermission {

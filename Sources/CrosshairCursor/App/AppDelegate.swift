@@ -21,10 +21,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         },
         show: { [unowned self] in overlays.pulse($0, at: $1) }
     )
+    private lazy var eventDisplay: EventDisplay = EventDisplay(show: { [unowned self] in eventPanel.show() })
+    private lazy var eventPanel = EventPanel(display: eventDisplay)
     private lazy var settings = SettingsWindowController(
         store: store,
         clickEffect: clickEffect,
         typingEffect: typingEffect,
+        eventDisplay: eventDisplay,
         loginItem: loginItem
     )
     private lazy var statusItem = StatusItemController(openSettings: { [unowned self] in settings.show() })
@@ -33,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         overlays.start()
         clickEffect.refresh()
         typingEffect.refresh()
+        eventDisplay.refresh()
         statusItem.install()
     }
 

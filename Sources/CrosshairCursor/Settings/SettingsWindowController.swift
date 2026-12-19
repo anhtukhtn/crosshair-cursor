@@ -5,11 +5,13 @@ import SwiftUI
 final class SettingsWindowController {
     private let window: NSWindow
 
-    init(store: StyleStore, clickEffect: ClickEffect, typingEffect: TypingEffect, loginItem: LoginItem) {
+    init(store: StyleStore, clickEffect: ClickEffect, typingEffect: TypingEffect, eventDisplay: EventDisplay,
+        loginItem: LoginItem) {
         let view = SettingsView(
             store: store,
             clickEffect: clickEffect,
             typingEffect: typingEffect,
+            eventDisplay: eventDisplay,
             loginItem: loginItem
         )
         window = NSWindow(contentViewController: NSHostingController(rootView: view))
