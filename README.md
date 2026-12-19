@@ -30,6 +30,7 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 | Turn the caret line on or off | Menu bar icon → **Settings…** → **Caret Line** |
 | Move the caret line | Menu bar icon → **Settings…** → **Caret Line Position**, −10 to 10 points. A negative value moves the line to the left |
 | Change the width of the caret line | Menu bar icon → **Settings…** → **Caret Line Width**, 1 to 20 points |
+| Change the height of the caret line | Menu bar icon → **Settings…** → **Caret Line Height**, 10 to 200 percent of the height of the insertion point |
 | Enter an exact value | Menu bar icon → **Settings…** → type a number in the field next to the slider. A number outside the range becomes the nearest limit. A decimal point and a decimal comma both work |
 | Launch the app at login | Menu bar icon → **Settings…** → **Launch at Login** |
 | Open the settings when the notch hides the icon | Open the app again |
@@ -63,9 +64,11 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 
 - The caret line is a part of the typing effect. It is on by default and works only while **Typing Effect** is on.
 - The line uses the line color. It has no alpha, so the blinking insertion point below it stays hidden.
-- The app checks the caret position about 30 times per second while a caret is visible, and 4 times per second otherwise.
+- The app checks the caret position about 80 times per second while the caret moves and for 1 second after that.
+- The app checks about 30 times per second while the caret rests, and 4 times per second while no caret is visible.
 - At position 0, the line starts at the left edge of the real insertion point. The standard width is 3 points.
-- A new position or width is visible after you return to a text field, because the line is hidden while the settings are in front.
+- The line and the insertion point have the same vertical center at every height. Below 100 percent, the ends of the insertion point stay visible.
+- A new position, width, or height is visible after you return to a text field, because the line is hidden while the settings are in front.
 - Chrome reports the caret position in whole points. An edge of the insertion point, 0.5 points wide, can stay visible at some positions. A **Caret Line Position** of −0.5 or −1 covers it.
 - The line can follow the caret with a short delay while you type or scroll.
 - The line is hidden while text is selected, and while the Crosshair Cursor windows are in front.

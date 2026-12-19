@@ -186,6 +186,18 @@ struct TypingEffectTests {
         }
     }
 
+    @Test func caretLineHeightSurvivesARelaunchAndIsLimited() throws {
+        try withDefaults { defaults in
+            #expect(makeEffect(defaults).caretLineHeight == 1)
+            makeEffect(defaults).caretLineHeight = 0.7
+            #expect(makeEffect(defaults).caretLineHeight == 0.7)
+            defaults.set(0.0, forKey: "typingEffectCaretLineHeight")
+            #expect(makeEffect(defaults).caretLineHeight == 0.1)
+            defaults.set(9.0, forKey: "typingEffectCaretLineHeight")
+            #expect(makeEffect(defaults).caretLineHeight == 2)
+        }
+    }
+
     @Test func tracksTheCaretOnlyWhileTheCaretLineIsOnAndPermitted() throws {
         try withDefaults { defaults in
             let effect = makeEffect(defaults)

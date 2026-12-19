@@ -12,7 +12,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var caretLine = CaretLine(store: store)
     private lazy var typingEffect: TypingEffect = TypingEffect(
         moveCaretLine: { [unowned self] in
-            caretLine.move(to: $0, position: typingEffect.caretLinePosition, width: typingEffect.caretLineWidth)
+            caretLine.move(
+                to: $0,
+                position: typingEffect.caretLinePosition,
+                width: typingEffect.caretLineWidth,
+                heightScale: typingEffect.caretLineHeight
+            )
         },
         show: { [unowned self] in overlays.pulse($0, at: $1) }
     )

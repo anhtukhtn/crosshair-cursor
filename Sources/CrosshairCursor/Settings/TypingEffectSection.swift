@@ -46,6 +46,12 @@ struct TypingEffectSection: View {
                         range: TypingEffect.caretLineWidths,
                         unit: .precisePoints
                     )
+                    SliderRow(
+                        title: "Caret Line Height",
+                        value: $typingEffect.caretLineHeight,
+                        range: TypingEffect.caretLineHeights,
+                        unit: .percent
+                    )
                 }
                 .disabled(!typingEffect.showsCaretLine)
             }

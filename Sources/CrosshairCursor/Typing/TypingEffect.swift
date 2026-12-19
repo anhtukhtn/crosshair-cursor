@@ -12,6 +12,7 @@ final class TypingEffect {
     private static let caretLineKey = "typingEffectCaretLine"
     private static let caretLinePositionKey = "typingEffectCaretLinePosition"
     private static let caretLineWidthKey = "typingEffectCaretLineWidth"
+    private static let caretLineHeightKey = "typingEffectCaretLineHeight"
 
     /// Permitted crosshair sizes in points.
     static let sizes = 10.0...400.0
@@ -30,6 +31,10 @@ final class TypingEffect {
     /// Permitted widths of the caret line in points.
     static let caretLineWidths = 1.0...20.0
     private static let standardCaretLineWidth = 3.0
+
+    /// Permitted heights of the caret line as multiples of the insertion point height.
+    static let caretLineHeights = 0.1...2.0
+    private static let standardCaretLineHeight = 1.0
 
     /// Seconds after the last character during which the user still counts as typing.
     private static let typingPause: TimeInterval = 1
@@ -98,6 +103,11 @@ final class TypingEffect {
         didSet { defaults.set(caretLineWidth, forKey: Self.caretLineWidthKey) }
     }
 
+    /// Height of the caret line as a multiple of the insertion point height, so it fits every text size.
+    var caretLineHeight: Double {
+        didSet { defaults.set(caretLineHeight, forKey: Self.caretLineHeightKey) }
+    }
+
     /// Highest alpha that the cursor lines can have now. The value is 1 when no text input is active.
     var currentLineAlphaLimit: Double {
         textInput.isTextInputFocused || isTyping ? lineAlpha : 1
@@ -144,6 +154,8 @@ final class TypingEffect {
         caretLinePosition = defaults.double(forKey: Self.caretLinePositionKey).clamped(to: Self.caretLinePositions)
         caretLineWidth = (defaults.object(forKey: Self.caretLineWidthKey) as? Double ?? Self.standardCaretLineWidth)
             .clamped(to: Self.caretLineWidths)
+        caretLineHeight = (defaults.object(forKey: Self.caretLineHeightKey) as? Double ?? Self.standardCaretLineHeight)
+            .clamped(to: Self.caretLineHeights)
         isPermitted = permission.isGranted
     }
 
