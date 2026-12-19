@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Recent input events as a column at the bottom-right corner. The newest event is at the bottom.
-/// The padding and the corners grow with the text size.
+/// The corners grow with the text size.
 struct EventPanelView: View {
     let display: EventDisplay
 
@@ -16,9 +16,9 @@ struct EventPanelView: View {
                     .font(.system(size: display.textSize, weight: display.textWeight.fontWeight, design: .rounded))
                     .lineLimit(1)
                     .foregroundStyle(display.textColor.color)
-                    .padding(.horizontal, display.textSize * 0.55)
-                    .padding(.vertical, display.textSize * 0.27)
-                    .background(.black.opacity(0.7), in: shape)
+                    .padding(.horizontal, display.fillWidth)
+                    .padding(.vertical, display.fillHeight)
+                    .background(display.fillColor.color, in: shape)
                     .overlay(shape.strokeBorder(display.borderColor.color, lineWidth: display.borderWidth))
                     .transition(.opacity)
             }

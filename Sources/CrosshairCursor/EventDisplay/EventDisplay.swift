@@ -10,6 +10,9 @@ final class EventDisplay {
     private static let textColorKey = "eventDisplayTextColor"
     private static let borderColorKey = "eventDisplayBorderColor"
     private static let borderWidthKey = "eventDisplayBorderWidth"
+    private static let fillColorKey = "eventDisplayFillColor"
+    private static let fillWidthKey = "eventDisplayFillWidth"
+    private static let fillHeightKey = "eventDisplayFillHeight"
 
     /// Permitted text sizes in points.
     static let textSizes = 10.0...40.0
@@ -17,6 +20,16 @@ final class EventDisplay {
 
     /// Permitted border widths in points. The value 0 hides the border.
     static let borderWidths = 0.0...6.0
+
+    private static let standardFillColor = RGBAColor(red: 0, green: 0, blue: 0, alpha: 0.7)
+
+    /// Permitted space in points between the text and the left and right edges of the fill.
+    static let fillWidths = 0.0...40.0
+    private static let standardFillWidth = 9.0
+
+    /// Permitted space in points between the text and the top and bottom edges of the fill.
+    static let fillHeights = 0.0...20.0
+    private static let standardFillHeight = 4.0
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let permission: AccessibilityPermission
@@ -55,6 +68,21 @@ final class EventDisplay {
         didSet { defaults.set(borderWidth, forKey: Self.borderWidthKey) }
     }
 
+    /// Background color of the entries.
+    var fillColor: RGBAColor {
+        didSet { save(fillColor, forKey: Self.fillColorKey) }
+    }
+
+    /// Space in points between the text and the left and right edges of the fill.
+    var fillWidth: Double {
+        didSet { defaults.set(fillWidth, forKey: Self.fillWidthKey) }
+    }
+
+    /// Space in points between the text and the top and bottom edges of the fill.
+    var fillHeight: Double {
+        didSet { defaults.set(fillHeight, forKey: Self.fillHeightKey) }
+    }
+
     private(set) var isPermitted: Bool
 
     /// Clicks and gestures appear without the permission. Keys need it.
@@ -83,6 +111,11 @@ final class EventDisplay {
         borderColor = Self.color(in: defaults, forKey: Self.borderColorKey) ?? .white
         // A missing value reads as 0, which hides the border.
         borderWidth = defaults.double(forKey: Self.borderWidthKey).clamped(to: Self.borderWidths)
+        fillColor = Self.color(in: defaults, forKey: Self.fillColorKey) ?? Self.standardFillColor
+        fillWidth = (defaults.object(forKey: Self.fillWidthKey) as? Double ?? Self.standardFillWidth)
+            .clamped(to: Self.fillWidths)
+        fillHeight = (defaults.object(forKey: Self.fillHeightKey) as? Double ?? Self.standardFillHeight)
+            .clamped(to: Self.fillHeights)
         isPermitted = permission.isGranted
     }
 

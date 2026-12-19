@@ -30,7 +30,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         eventDisplay: eventDisplay,
         loginItem: loginItem
     )
-    private lazy var statusItem = StatusItemController(openSettings: { [unowned self] in settings.show() })
+    private lazy var statusItem = StatusItemController(
+        openSettings: { [unowned self] in settings.show() },
+        isShowingEvents: { [unowned self] in eventDisplay.isEnabled },
+        toggleEvents: { [unowned self] in eventDisplay.isEnabled.toggle() }
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         overlays.start()

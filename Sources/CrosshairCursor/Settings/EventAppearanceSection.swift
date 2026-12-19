@@ -24,6 +24,19 @@ struct EventAppearanceSection: View {
                 ForEach(EventTextWeight.allCases) { Text($0.title).tag($0) }
             }
             ColorPicker("Text Color", selection: binding(\.textColor))
+            ColorPicker("Fill Color", selection: binding(\.fillColor))
+            SliderRow(
+                title: "Fill Width",
+                value: $eventDisplay.fillWidth,
+                range: EventDisplay.fillWidths,
+                unit: .points
+            )
+            SliderRow(
+                title: "Fill Height",
+                value: $eventDisplay.fillHeight,
+                range: EventDisplay.fillHeights,
+                unit: .points
+            )
             SliderRow(
                 title: "Border Width",
                 value: $eventDisplay.borderWidth,

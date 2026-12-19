@@ -34,8 +34,9 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 | Change the height of the caret line | Menu bar icon → **Settings…** → **Caret Line Height**, 10 to 200 percent of the height of the insertion point |
 | Find a setting | Menu bar icon → **Settings…**. The settings are grouped in titled sections: Cursor Lines, Click Effect, Typing Effect, Caret Line, Event Display, Event Appearance, Startup. The window scrolls |
 | Enter an exact value | Menu bar icon → **Settings…** → type a number in the field next to the slider. A number outside the range becomes the nearest limit. A decimal point and a decimal comma both work |
-| Turn the event display on or off | Menu bar icon → **Settings…** → **Event Display** |
+| Turn the event display on or off | Menu bar icon → **Show Events**, or Menu bar icon → **Settings…** → **Event Display**. A check mark shows that the display is on |
 | Change the event text | Menu bar icon → **Settings…** → **Text Size**, 10 to 40 points, and **Text Weight**, Light to Bold |
+| Change the fill of the events | Menu bar icon → **Settings…** → **Fill Color**, **Fill Width**, 0 to 40 points, and **Fill Height**, 0 to 20 points |
 | Change the event colors and the border | Menu bar icon → **Settings…** → **Text Color**, **Border Width**, 0 to 6 points, and **Border Color** |
 | Launch the app at login | Menu bar icon → **Settings…** → **Launch at Login** |
 | Open the settings when the notch hides the icon | Open the app again |
@@ -84,7 +85,8 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 ## Event display
 
 - The display appears on the screen with the pointer, above the Dock, 20 points from the edges.
-- The standard text is 16 points with the weight Regular. The padding and the corners grow with the text size.
+- The standard text is 16 points with the weight Regular. The corners grow with the text size.
+- The standard fill is black with 70 percent alpha. **Fill Width** is the space at the left and the right of the text, 9 points by default. **Fill Height** is the space above and below the text, 4 points by default.
 - The standard text color is white. The standard border width is 0, which hides the border. **Border Color** is available when the border width is above 0.
 - A new text size, weight, color, or border is visible with the next event in another app.
 - Each entry stays 2 seconds after its last event. At most 5 entries are visible. The newest entry is at the bottom.

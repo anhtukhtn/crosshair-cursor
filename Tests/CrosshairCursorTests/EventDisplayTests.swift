@@ -117,6 +117,28 @@ struct EventDisplayTests {
         }
     }
 
+    @Test func fillSurvivesARelaunchAndIsLimited() throws {
+        try withDefaults { defaults in
+            #expect(makeDisplay(defaults).fillColor == RGBAColor(red: 0, green: 0, blue: 0, alpha: 0.7))
+            #expect(makeDisplay(defaults).fillWidth == 9)
+            #expect(makeDisplay(defaults).fillHeight == 4)
+
+            let gray = RGBAColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1)
+            let display = makeDisplay(defaults)
+            display.fillColor = gray
+            display.fillWidth = 20
+            display.fillHeight = 0
+            #expect(makeDisplay(defaults).fillColor == gray)
+            #expect(makeDisplay(defaults).fillWidth == 20)
+            #expect(makeDisplay(defaults).fillHeight == 0)
+
+            defaults.set(-5.0, forKey: "eventDisplayFillWidth")
+            defaults.set(99.0, forKey: "eventDisplayFillHeight")
+            #expect(makeDisplay(defaults).fillWidth == 0)
+            #expect(makeDisplay(defaults).fillHeight == 20)
+        }
+    }
+
     @Test func eachEventShowsThePanel() throws {
         try withDefaults { defaults in
             var shows = 0
