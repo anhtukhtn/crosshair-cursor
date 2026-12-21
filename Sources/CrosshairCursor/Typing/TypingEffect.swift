@@ -54,6 +54,7 @@ final class TypingEffect {
     @ObservationIgnored private let locator = CaretLocator()
     @ObservationIgnored private let monitor: TypingMonitoring
     @ObservationIgnored private let textInput: TextInputMonitoring
+    @ObservationIgnored private let electron: ElectronAccessibilityEnabling
     @ObservationIgnored private let caret: CaretMonitoring
     @ObservationIgnored private let moveCaretLine: (CGRect?) -> Void
     @ObservationIgnored private var permissionCheck: Timer?
@@ -139,6 +140,7 @@ final class TypingEffect {
         permission: AccessibilityPermission = SystemAccessibilityPermission(),
         monitor: TypingMonitoring = TypingMonitor(),
         textInput: TextInputMonitoring = TextInputMonitor(),
+        electron: ElectronAccessibilityEnabling = ElectronAccessibility(),
         caret: CaretMonitoring = CaretMonitor(),
         now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         moveCaretLine: @escaping (CGRect?) -> Void,
@@ -148,6 +150,7 @@ final class TypingEffect {
         self.permission = permission
         self.monitor = monitor
         self.textInput = textInput
+        self.electron = electron
         self.caret = caret
         self.moveCaretLine = moveCaretLine
         self.now = now
@@ -182,9 +185,11 @@ final class TypingEffect {
                 self?.locateCharacter()
             }
             textInput.start()
+            electron.start()
         } else {
             monitor.stop()
             textInput.stop()
+            electron.stop()
         }
         if isEnabled, isPermitted, showsCaretLine {
             caret.start(onChange: moveCaretLine)

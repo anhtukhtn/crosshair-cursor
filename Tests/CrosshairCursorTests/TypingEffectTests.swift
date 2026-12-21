@@ -27,6 +27,13 @@ struct TypingEffectTests {
         func stop() { isRunning = false }
     }
 
+    /// Replaces the Electron switch, so the tests never change other apps.
+    private final class FakeElectron: ElectronAccessibilityEnabling {
+        var isRunning = false
+        func start() { isRunning = true }
+        func stop() { isRunning = false }
+    }
+
     /// Replaces the caret tracking, so the tests never read other apps.
     private final class FakeCaret: CaretMonitoring {
         var isRunning = false
@@ -38,6 +45,7 @@ struct TypingEffectTests {
     private let monitor = FakeMonitor()
     private let textInput = FakeTextInput()
     private let caret = FakeCaret()
+    private let electron = FakeElectron()
 
     private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
         let suite = "CrosshairCursorTests.typing"
@@ -49,7 +57,8 @@ struct TypingEffectTests {
 
     private func makeEffect(_ defaults: UserDefaults) -> TypingEffect {
         TypingEffect(
-            defaults: defaults, permission: permission, monitor: monitor, textInput: textInput, caret: caret,
+            defaults: defaults, permission: permission, monitor: monitor, textInput: textInput,
+            electron: electron, caret: caret,
             moveCaretLine: { _ in }, show: { _, _ in }
         )
     }
@@ -112,7 +121,8 @@ struct TypingEffectTests {
         try withDefaults { defaults in
             var time = 100.0
             let effect = TypingEffect(
-                defaults: defaults, permission: permission, monitor: monitor, textInput: textInput, caret: caret,
+                defaults: defaults, permission: permission, monitor: monitor, textInput: textInput,
+                electron: electron, caret: caret,
                 now: { time }, moveCaretLine: { _ in }, show: { _, _ in }
             )
             effect.lineAlpha = 0.3
@@ -155,16 +165,19 @@ struct TypingEffectTests {
             effect.isEnabled = true
             #expect(!monitor.isRunning)
             #expect(!textInput.isRunning)
+            #expect(!electron.isRunning)
 
             permission.isGranted = true
             effect.refresh()
             #expect(!effect.requiresPermission)
             #expect(monitor.isRunning)
             #expect(textInput.isRunning)
+            #expect(electron.isRunning)
 
             effect.isEnabled = false
             #expect(!monitor.isRunning)
             #expect(!textInput.isRunning)
+            #expect(!electron.isRunning)
         }
     }
 

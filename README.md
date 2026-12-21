@@ -58,6 +58,7 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 - The cursor lines return to **Line Alpha** while the pointer moves. They dim again 0.5 seconds after the pointer stops.
 - Some apps do not report their focused text input to macOS. There, the lines change while you type and return 1 second after the last character.
 - The app checks the focus 4 times per second.
+- Electron apps, such as VS Code, hide their accessibility data by default. While the effect is on, the app turns this data on for each Electron app that comes to the front, by setting `AXManualAccessibility`. The data stays on until that app quits.
 - The lines keep **Line Alpha** while the Crosshair Cursor settings are in front, so you can see your adjustments.
 - The cursor lines never become stronger during text input. A typing alpha above the line alpha has no effect.
 - Return, Delete, the arrow keys, and shortcuts do not count as typing.
