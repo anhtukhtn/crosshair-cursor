@@ -4,9 +4,13 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = StyleStore()
     private let loginItem = LoginItem()
+    private let pointerMotion = PointerMotion()
+    // A moving pointer shows the lines at full Line Alpha, also during text input.
     private lazy var overlays: OverlayController = OverlayController(
         store: store,
-        lineAlphaLimit: { [unowned self] in typingEffect.currentLineAlphaLimit }
+        lineAlphaLimit: { [unowned self] in
+            pointerMotion.isMoving(at: NSEvent.mouseLocation) ? 1 : typingEffect.currentLineAlphaLimit
+        }
     )
     private lazy var clickEffect = ClickEffect(show: { [unowned self] in overlays.pulse($0, at: $1) })
     private lazy var caretLine = CaretLine(store: store)

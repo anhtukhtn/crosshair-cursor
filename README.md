@@ -53,6 +53,7 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 - The effect uses the line color and the line alpha. It is off by default.
 - A positive horizontal offset moves the crosshair to the right. A positive vertical offset moves it up.
 - The cursor lines change to **Typing Line Alpha** while a text input of another app has the focus.
+- The cursor lines return to **Line Alpha** while the pointer moves. They dim again 0.5 seconds after the pointer stops.
 - Some apps do not report their focused text input to macOS. There, the lines change while you type and return 1 second after the last character.
 - The app checks the focus 4 times per second.
 - The lines keep **Line Alpha** while the Crosshair Cursor settings are in front, so you can see your adjustments.
