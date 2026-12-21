@@ -22,10 +22,12 @@ A macOS menu bar app that draws one horizontal line and one vertical line throug
 | Build | `./scripts/build-app.sh` |
 | Start | `open "build/Crosshair Cursor.app"` |
 | Change the color or the alpha | Menu bar icon → **Settings…** |
+| Change the width of the cursor lines | Menu bar icon → **Settings…** → **Line Width**, 1 to 20 points, 1 by default |
 | Turn the click effect on or off | Menu bar icon → **Settings…** → **Click Effect** |
 | Change the size of the circle | Menu bar icon → **Settings…** → **Circle Size**, 20 to 300 points |
 | Turn on the typing effect | Menu bar icon → **Settings…** → **Typing Effect**, then allow **Accessibility** in System Settings |
 | Change the size of the typing crosshair | Menu bar icon → **Settings…** → **Crosshair Size**, 10 to 400 points |
+| Change the line width of the typing crosshair | Menu bar icon → **Settings…** → **Crosshair Line Width**, 1 to 20 points, 2 by default |
 | Move the typing crosshair away from the character | Menu bar icon → **Settings…** → **Horizontal Offset** and **Vertical Offset**, −100 to 100 points |
 | Change the line alpha during text input | Menu bar icon → **Settings…** → **Typing Line Alpha**, 0 to 100 percent |
 | Turn the caret line on or off | Menu bar icon → **Settings…** → **Caret Line** |

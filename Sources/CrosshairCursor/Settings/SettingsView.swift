@@ -25,6 +25,12 @@ struct SettingsView: View {
                     range: 0...1,
                     unit: .percent
                 )
+                SliderRow(
+                    title: "Line Width",
+                    value: $store.style.lineWidth,
+                    range: CrosshairStyle.lineWidths,
+                    unit: .precisePoints
+                )
             }
             ClickEffectSection(clickEffect: clickEffect)
             TypingEffectSection(typingEffect: typingEffect)

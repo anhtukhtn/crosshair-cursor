@@ -9,6 +9,7 @@ final class TypingEffect {
     private static let horizontalOffsetKey = "typingEffectHorizontalOffset"
     private static let verticalOffsetKey = "typingEffectVerticalOffset"
     private static let lineAlphaKey = "typingEffectLineAlpha"
+    private static let crosshairLineWidthKey = "typingEffectCrosshairLineWidth"
     private static let caretLineKey = "typingEffectCaretLine"
     private static let caretLinePositionKey = "typingEffectCaretLinePosition"
     private static let caretLineWidthKey = "typingEffectCaretLineWidth"
@@ -20,6 +21,10 @@ final class TypingEffect {
 
     /// Permitted distances in points between the crosshair and the typed character.
     static let offsets = -100.0...100.0
+
+    /// Permitted line widths of the crosshair in points.
+    static let crosshairLineWidths = 1.0...20.0
+    private static let standardCrosshairLineWidth = 2.0
 
     /// Permitted alpha values of the cursor lines during text input.
     static let lineAlphas = 0.0...1.0
@@ -68,6 +73,11 @@ final class TypingEffect {
     /// Length of the crosshair lines in points at the start of the effect.
     var size: Double {
         didSet { defaults.set(size, forKey: Self.sizeKey) }
+    }
+
+    /// Line width of the crosshair in points.
+    var crosshairLineWidth: Double {
+        didSet { defaults.set(crosshairLineWidth, forKey: Self.crosshairLineWidthKey) }
     }
 
     /// Distance from the character center in points. A positive value moves the crosshair to the right.
@@ -144,6 +154,9 @@ final class TypingEffect {
         self.show = show
         isEnabled = defaults.bool(forKey: Self.enabledKey)
         size = (defaults.object(forKey: Self.sizeKey) as? Double ?? Self.standardSize).clamped(to: Self.sizes)
+        crosshairLineWidth = (
+            defaults.object(forKey: Self.crosshairLineWidthKey) as? Double ?? Self.standardCrosshairLineWidth
+        ).clamped(to: Self.crosshairLineWidths)
         // A missing value reads as 0, which is the character center.
         horizontalOffset = defaults.double(forKey: Self.horizontalOffsetKey).clamped(to: Self.offsets)
         verticalOffset = defaults.double(forKey: Self.verticalOffsetKey).clamped(to: Self.offsets)
@@ -211,7 +224,7 @@ final class TypingEffect {
                   let primaryScreen = NSScreen.screens.first
             else { return }
             let character = Self.center(of: frame, primaryScreenHeight: primaryScreen.frame.height)
-            show(.crosshair(size: size), position(for: character))
+            show(.crosshair(size: size, thickness: crosshairLineWidth), position(for: character))
         }
     }
 

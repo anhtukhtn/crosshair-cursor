@@ -168,6 +168,18 @@ struct TypingEffectTests {
         }
     }
 
+    @Test func crosshairLineWidthSurvivesARelaunchAndIsLimited() throws {
+        try withDefaults { defaults in
+            #expect(makeEffect(defaults).crosshairLineWidth == 2)
+            makeEffect(defaults).crosshairLineWidth = 6.5
+            #expect(makeEffect(defaults).crosshairLineWidth == 6.5)
+            defaults.set(0.0, forKey: "typingEffectCrosshairLineWidth")
+            #expect(makeEffect(defaults).crosshairLineWidth == 1)
+            defaults.set(500.0, forKey: "typingEffectCrosshairLineWidth")
+            #expect(makeEffect(defaults).crosshairLineWidth == 20)
+        }
+    }
+
     @Test func caretLinePositionAndWidthSurviveARelaunchAndAreLimited() throws {
         try withDefaults { defaults in
             #expect(makeEffect(defaults).caretLinePosition == 0)

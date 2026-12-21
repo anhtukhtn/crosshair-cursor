@@ -15,6 +15,12 @@ struct TypingEffectSection: View {
                     unit: .points
                 )
                 SliderRow(
+                    title: "Crosshair Line Width",
+                    value: $typingEffect.crosshairLineWidth,
+                    range: TypingEffect.crosshairLineWidths,
+                    unit: .precisePoints
+                )
+                SliderRow(
                     title: "Horizontal Offset",
                     value: $typingEffect.horizontalOffset,
                     range: TypingEffect.offsets,

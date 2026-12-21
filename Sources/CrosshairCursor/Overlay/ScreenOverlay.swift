@@ -52,7 +52,12 @@ final class ScreenOverlay: NSObject {
     }
 
     private func updateGeometry() {
-        let current = CrosshairGeometry(cursor: NSEvent.mouseLocation, screenFrame: screenFrame, scale: scale)
+        let current = CrosshairGeometry(
+            cursor: NSEvent.mouseLocation,
+            screenFrame: screenFrame,
+            scale: scale,
+            thickness: store.style.lineWidth
+        )
         guard current != geometry else { return }
         geometry = current
         view.move(to: current)

@@ -26,6 +26,36 @@ struct StyleStoreTests {
         }
     }
 
+    @Test func lineWidthSurvivesARelaunch() throws {
+        try withDefaults { defaults in
+            var style = CrosshairStyle.standard
+            style.lineWidth = 4.5
+            StyleStore(defaults: defaults).style = style
+            #expect(StyleStore(defaults: defaults).style.lineWidth == 4.5)
+        }
+    }
+
+    @Test func styleSavedWithoutALineWidthKeepsItsColorAndGetsTheStandardWidth() throws {
+        try withDefaults { defaults in
+            defaults.set(Data(#"{"red":0,"green":1,"blue":0,"alpha":0.3}"#.utf8), forKey: "crosshairStyle")
+            #expect(StyleStore(defaults: defaults).style == CrosshairStyle(red: 0, green: 1, blue: 0, alpha: 0.3))
+            #expect(StyleStore(defaults: defaults).style.lineWidth == 1)
+        }
+    }
+
+    @Test func savedLineWidthIsLimited() throws {
+        try withDefaults { defaults in
+            defaults.set(Data(#"{"red":0,"green":1,"blue":0,"alpha":0.3,"lineWidth":99}"#.utf8), forKey: "crosshairStyle")
+            #expect(StyleStore(defaults: defaults).style.lineWidth == 20)
+        }
+    }
+
+    @Test func colorChangeKeepsTheLineWidth() {
+        var style = CrosshairStyle.standard
+        style.lineWidth = 3
+        #expect(style.withColor(NSColor(srgbRed: 0, green: 1, blue: 0, alpha: 1)).lineWidth == 3)
+    }
+
     @Test func corruptSavedDataFallsBackToTheStandardStyle() throws {
         try withDefaults { defaults in
             defaults.set(Data("invalid".utf8), forKey: "crosshairStyle")

@@ -16,6 +16,22 @@ struct CrosshairGeometryTests {
         #expect(lines.vertical == CGRect(x: 499.5, y: 0, width: 1, height: 846))
     }
 
+    @Test func linesHaveTheRequestedWidthAndStayCentered() throws {
+        let lines = try #require(
+            CrosshairGeometry(cursor: CGPoint(x: 422, y: 1000), screenFrame: screen, scale: 2, thickness: 5)
+        )
+        #expect(lines.horizontal == CGRect(x: 0, y: 197.5, width: 1504, height: 5))
+        #expect(lines.vertical == CGRect(x: 497.5, y: 0, width: 5, height: 846))
+    }
+
+    @Test func wideLinesStayFullyVisibleAtTheScreenEdge() throws {
+        let lines = try #require(
+            CrosshairGeometry(cursor: CGPoint(x: -78, y: 800.01), screenFrame: screen, scale: 2, thickness: 20)
+        )
+        #expect(lines.horizontal.minY == 0)
+        #expect(lines.vertical.minX == 0)
+    }
+
     @Test func linesAreHiddenWhenTheCursorIsOnAnotherScreen() {
         #expect(geometry(500, 400) == nil)
     }
