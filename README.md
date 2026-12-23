@@ -74,6 +74,7 @@ Requirements: macOS 14 or later, and Xcode 26 or later for the build.
 
 - The caret line is a part of the typing effect. It is on by default and works only while **Typing Effect** is on.
 - The line uses the line color. It has no alpha, so the blinking insertion point below it stays hidden.
+- The line appears only in a text input: a text field, a text area, a combo box, or editable web content. Web pages report a caret at the last click position also on text lines and buttons, so other elements get no line.
 - The app checks the caret position about 80 times per second while the caret moves and for 1 second after that.
 - The app checks about 30 times per second while the caret rests, and 4 times per second while no caret is visible.
 - At position 0, the line starts at the left edge of the real insertion point. The standard width is 3 points.

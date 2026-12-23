@@ -25,7 +25,9 @@ actor CaretLocator {
     }
 
     private static func visibleCaretFrame(in element: AXUIElement) -> CGRect? {
-        guard let selection = selection(element), selection.length == 0,
+        // Web pages report a caret at the last click position, also on text lines and buttons.
+        guard TextInputElement.isTextInput(element),
+              let selection = selection(element), selection.length == 0,
               let caret = insertionPointFrame(in: element, at: selection.location),
               visibleAreas(of: element).allSatisfy({ CaretFrame.isVisible(caret, in: $0) })
         else { return nil }
